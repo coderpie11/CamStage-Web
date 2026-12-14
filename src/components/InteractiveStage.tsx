@@ -28,12 +28,13 @@ function Console({ reset }: { reset: () => void }) {
       </p>
       <div
         className="studio-console"
+        data-pause-fluid=""
         data-clean={stage.clean}
         onPointerEnter={() => pause(true)}
         onPointerLeave={() => pause(false)}
         onPointerCancel={() => pause(false)}
       >
-        <div className="view-toggle">
+        <div className="view-toggle" role="group" aria-label="Preview mode">
           <button
             aria-pressed={!stage.clean}
             onClick={() => stage.setClean(false)}

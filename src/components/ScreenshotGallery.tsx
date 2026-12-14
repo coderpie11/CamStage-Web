@@ -167,7 +167,7 @@ export function ScreenshotGallery() {
               alt={current.alt}
               width={1080}
               height={2160}
-              loading="eager"
+              loading="lazy"
             />
           </div>
           <div className="photo-meta">

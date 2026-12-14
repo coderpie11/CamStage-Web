@@ -83,7 +83,31 @@
   background: var(--marker);
   opacity: 1;
 }
-@media (max-width: 639px), (prefers-reduced-motion: reduce) {
+@media (max-width: 639px) {
+  .controls {
+    gap: 10px;
+  }
+  .arc {
+    --size: min(45cqw, var(--cap), calc(54svh * var(--ratio)));
+    perspective: clamp(480px, 135cqw, 820px);
+  }
+  .card:not([aria-current="true"]) {
+    transform: translate3d(
+        calc(var(--side) * 77% + var(--drag) * 0.45),
+        5%,
+        -86px
+      )
+      rotateY(calc(var(--side) * -32deg)) scale(0.82);
+  }
+  .card[data-rank="2"] {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+  .card[aria-current="true"] {
+    transform: translate3d(var(--drag), 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
   .arc {
     --size: min(var(--cap), 76cqw, calc(54svh * var(--ratio)));
     perspective: none;

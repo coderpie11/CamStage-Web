@@ -18,15 +18,15 @@ const flat = {
   scale: 1,
   opacity: 1,
 };
-function pose(beat: number, i: number) {
+function pose(beat: number, i: number, mobile: boolean) {
   if (beat === 1 || beat === 4)
     return {
       ...flat,
-      rotationX: 58,
-      rotationZ: -12,
+      rotationX: mobile ? 61 : 58,
+      rotationZ: mobile ? -9 : -12,
       xPercent: -5,
       yPercent: (1.5 - i) * 41,
-      scale: 0.64,
+      scale: mobile ? 0.7 : 0.64,
     };
   if (beat === 2)
     return {
@@ -43,12 +43,29 @@ function pose(beat: number, i: number) {
   return flat;
 }
 
+function LayerList() {
+  return (
+    <ol className="layer-list">
+      {layers.map(([title, body], i) => (
+        <li key={title} data-hud={i === 3}>
+          <span>L0{i + 1}</span>
+          <div>
+            <strong>{title}</strong>
+            <p>{body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function LayerPeelScroll() {
   const root = useRef<HTMLElement>(null);
   const jump = useRef<(beat: number) => void>(() => {});
   const [active, setActive] = useState(0);
   useGSAP(
     () => {
+      ScrollTrigger.config({ ignoreMobileResize: true });
       const mm = gsap.matchMedia();
       let initial = true;
       mm.add(
@@ -58,8 +75,8 @@ export function LayerPeelScroll() {
           all: "all",
         },
         (context) => {
-          const pinned =
-            context.conditions!.desktop && !context.conditions!.reduce;
+          const mobile = !context.conditions!.desktop;
+          const pinned = !context.conditions!.reduce;
           const box = root.current!;
           const items = box.querySelectorAll<HTMLElement>(".plane");
           const panel = box.querySelector<HTMLElement>(".peel-panel")!;
@@ -71,7 +88,7 @@ export function LayerPeelScroll() {
               tl.to(
                 item,
                 {
-                  ...pose(step, i),
+                  ...pose(step, i, mobile),
                   duration: 0.8,
                   ease: step === 3 ? "power3.inOut" : "power2.inOut",
                 },
@@ -83,9 +100,9 @@ export function LayerPeelScroll() {
           const preview = panel.querySelector(".duplicate")!;
           tl.fromTo(
             preview,
-            { ...pose(1, 3), opacity: 0 },
+            { ...pose(1, 3, mobile), opacity: 0 },
             {
-              ...pose(2, 3),
+              ...pose(2, 3, mobile),
               opacity: 0.64,
               duration: 0.8,
               ease: "power2.inOut",
@@ -93,7 +110,7 @@ export function LayerPeelScroll() {
             1.1,
           ).to(
             preview,
-            { ...pose(3, 3), duration: 0.8, ease: "power3.inOut" },
+            { ...pose(3, 3, mobile), duration: 0.8, ease: "power3.inOut" },
             2.1,
           );
           tl.to({ end: 0 }, { end: 1, duration: 0.1 }, 3.9);
@@ -110,9 +127,14 @@ export function LayerPeelScroll() {
                 trigger: panel,
                 pin: panel,
                 start: "top 120px",
-                end: () => "+=" + Math.max(innerHeight * 0.8, 480) * 4,
+                end: () =>
+                  "+=" +
+                  (mobile
+                    ? Math.max(240, panel.offsetHeight * 0.56)
+                    : Math.max(innerHeight * 0.8, 480)) *
+                    4,
                 animation: tl,
-                scrub: 0.32,
+                scrub: mobile ? 0.19 : 0.32,
                 invalidateOnRefresh: true,
                 anticipatePin: 1,
               })
@@ -170,17 +192,7 @@ export function LayerPeelScroll() {
             <h2>{beats[active][1]}</h2>
             <p>{beats[active][2]}</p>
           </div>
-          <ol className="layer-list">
-            {layers.map(([title, body], i) => (
-              <li key={title} data-hud={i === 3}>
-                <span>L0{i + 1}</span>
-                <div>
-                  <strong>{title}</strong>
-                  <p>{body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <LayerList />
         </div>
         <div className="viewer">
           <div className="view-top">
@@ -262,6 +274,7 @@ export function LayerPeelScroll() {
           </button>
         </div>
       </div>
+      <LayerList />
     </section>
   );
 }

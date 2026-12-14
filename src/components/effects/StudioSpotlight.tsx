@@ -5,11 +5,9 @@ export function StudioSpotlight() {
   const dots = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = dots.current!;
-    const media = matchMedia(
-      "(pointer:fine) and (prefers-reduced-motion:no-preference)",
-    );
+    const media = matchMedia("(prefers-reduced-motion:no-preference)");
     let frame = 0;
-    function move(e: PointerEvent) {
+    function move(e: PointerEvent | Touch) {
       if (!media.matches || frame) return;
       frame = requestAnimationFrame(() => {
         node.style.setProperty("--x", e.clientX + "px");
@@ -17,8 +15,23 @@ export function StudioSpotlight() {
         frame = 0;
       });
     }
+    function touch(e: TouchEvent) {
+      if (e.touches.length === 1) move(e.touches[0]);
+    }
+    function reset() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      node.style.removeProperty("--x");
+      node.style.removeProperty("--y");
+    }
+    window.addEventListener("touchmove", touch, { passive: true });
+    window.addEventListener("touchend", reset);
+    window.addEventListener("touchcancel", reset);
     window.addEventListener("pointermove", move);
     return () => {
+      window.removeEventListener("touchmove", touch);
+      window.removeEventListener("touchend", reset);
+      window.removeEventListener("touchcancel", reset);
       window.removeEventListener("pointermove", move);
       cancelAnimationFrame(frame);
     };

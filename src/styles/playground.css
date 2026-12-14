@@ -515,3 +515,122 @@
     content: "0";
   }
 }
+
+@media (max-width: 1023px) {
+  #playground :is(button, select, input) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .studio-console .tool-set,
+  .studio-console .swatches,
+  .studio-console .snap {
+    justify-content: center;
+    gap: 0;
+  }
+  .studio-console .view-toggle {
+    gap: 4px;
+  }
+  .view-toggle button {
+    flex: 1;
+    max-width: 185px;
+  }
+  .studio-console .snap {
+    gap: 3px;
+  }
+  .studio-console .swatches button {
+    width: 44px;
+  }
+  .studio-console .tool-set button {
+    padding: 0;
+  }
+  .studio-console .rec-controls {
+    height: 44px;
+    padding: 0 6px;
+    bottom: 0;
+    gap: 4px;
+  }
+  .rec-controls button {
+    padding: 0 5px;
+  }
+  .rec-controls button svg {
+    width: 11px;
+    height: 11px;
+  }
+  .rec-controls .elapsed {
+    font-size: clamp(11px, 2.5cqw, 16px);
+  }
+}
+@media (max-width: 540px) {
+  /* Keep the recording controls out of the ink and camera area. */
+  .creator-monitor:has(.rec-controls) {
+    padding-bottom: 50px;
+    position: relative;
+  }
+  .studio-console[data-clean="true"] .creator-monitor {
+    padding-bottom: 0;
+  }
+  .creator-monitor .stage-screen {
+    overflow: visible;
+    isolation: auto;
+  }
+  .creator-monitor .slide-motion {
+    border-radius: inherit;
+  }
+  .studio-console .rec-controls {
+    bottom: -49px;
+    white-space: nowrap;
+  }
+  .camera-controls fieldset {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .camera-controls fieldset label {
+    justify-content: space-between;
+    padding: 0 6px;
+  }
+  .camera-controls fieldset :is(select, input) {
+    width: 58%;
+    max-width: none;
+  }
+  .deck-controls label {
+    width: 100%;
+    justify-content: center;
+  }
+  .deck-controls label select {
+    flex: 1;
+    min-width: 0;
+    max-width: 240px;
+  }
+}
+@media (max-width: 419px) {
+  .studio-console .swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
+  }
+  .drawing-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 4px;
+  }
+  .drawing-bar .tool-set:first-child {
+    grid-column: 1/-1;
+    justify-content: space-evenly;
+  }
+  .drawing-bar .swatches {
+    grid-row: 2/4;
+  }
+  .drawing-bar label {
+    justify-content: center;
+  }
+}
+@media (max-width: 364px) {
+  .drawing-bar {
+    display: flex;
+  }
+  .studio-console .tool-set:first-child {
+    max-width: 220px;
+  }
+  .studio-console .swatches {
+    column-gap: 10px;
+  }
+}

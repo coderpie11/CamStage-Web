@@ -63,12 +63,26 @@ function Device() {
     <figure className="showcase">
       <div
         className="studio"
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse" && e.isPrimary)
+            e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType !== "mouse") tilt();
+        }}
+        onPointerCancel={() => tilt()}
         onPointerMove={(e) => {
-          if (e.pointerType !== "mouse") return;
+          if (
+            !e.isPrimary ||
+            (e.pointerType !== "mouse" &&
+              !e.currentTarget.hasPointerCapture(e.pointerId))
+          )
+            return;
           const r = e.currentTarget.getBoundingClientRect();
+          const unit = (v: number) => Math.max(0, Math.min(1, v));
           tilt(
-            (0.5 - (e.clientY - r.top) / r.height) * 14,
-            ((e.clientX - r.left) / r.width - 0.5) * 22,
+            (0.5 - unit((e.clientY - r.top) / r.height)) * 14,
+            (unit((e.clientX - r.left) / r.width) - 0.5) * 22,
           );
         }}
         onPointerLeave={() => tilt()}

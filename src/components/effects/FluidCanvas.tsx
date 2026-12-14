@@ -39,7 +39,10 @@ void main(){
     float mask=smoothstep(.02,.12,d);
     float edge=smoothstep(.30,.58,d)*(1.-smoothstep(.58,.84,d));
     vec3 rgb=clamp(mix(baseColor,ringColor,edge*.65),0.,.90);
-    float alpha=clamp(d*.09*mask,0.,.10);
+    // Never display dye outside the pointer neighborhood, even if a driver saturates the field.
+    float radius=length((uv-stroke.xy)*vec2(aspect,1.));
+    float locality=1.-smoothstep(.09,.22,radius);
+    float alpha=clamp(d*.09*mask*locality,0.,.10);
     color=vec4(rgb*alpha,alpha);
     return;
   }
@@ -97,8 +100,11 @@ function start(canvas: HTMLCanvasElement) {
     canvas.height = 1;
     return;
   }
-  // Request half-float/float linear extensions when exposed alongside core WebGL2 support.
-  gl.getExtension("OES_texture_half_float_linear");
+  // RGBA16F filtering is core in WebGL2. Some drivers only expose the float alias.
+  const linear =
+    gl.getExtension("OES_texture_half_float_linear") ||
+    gl.getExtension("OES_texture_float_linear");
+  const filter = linear ? gl.LINEAR : gl.NEAREST;
 
   const vert = compileShader(gl, gl.VERTEX_SHADER, vertex);
   const frag = compileShader(gl, gl.FRAGMENT_SHADER, fragment);
@@ -140,12 +146,20 @@ function start(canvas: HTMLCanvasElement) {
   gl.activeTexture(gl.TEXTURE0);
   gl.uniform1i(field, 0);
 
-  const buffers = [0, 1].map(() => {
+  const buffers: { tex: WebGLTexture; fb: WebGLFramebuffer }[] = [];
+  for (let i = 0; i < 2; i++) {
     const tex = gl.createTexture(),
       fb = gl.createFramebuffer();
+    if (!tex || !fb) {
+      gl.deleteTexture(tex);
+      gl.deleteFramebuffer(fb);
+      clearScreenOnly();
+      cleanupResources();
+      return;
+    }
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
     for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
       gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
@@ -156,8 +170,9 @@ function start(canvas: HTMLCanvasElement) {
       tex,
       0,
     );
-    return { tex, fb };
-  });
+    buffers.push({ tex, fb });
+  }
+  const mobile = matchMedia("(max-width:1023px), (pointer:coarse)");
 
   let frame = 0,
     last = 0,
@@ -170,10 +185,10 @@ function start(canvas: HTMLCanvasElement) {
 
   function syncThemeUniforms() {
     if (isLightTheme()) {
-      gl!.uniform3f(baseColor, 0.35, 0.36, 0.38);
+      gl!.uniform3f(baseColor, 0.36, 0.36, 0.36);
       gl!.uniform3f(ringColor, 0.72, 0.15, 0.22);
     } else {
-      gl!.uniform3f(baseColor, 0.56, 0.57, 0.59);
+      gl!.uniform3f(baseColor, 0.57, 0.57, 0.57);
       gl!.uniform3f(ringColor, 0.88, 0.24, 0.31);
     }
   }
@@ -207,7 +222,13 @@ function start(canvas: HTMLCanvasElement) {
     if (disabled || gl!.isContextLost()) return;
     const vw = Math.max(1, innerWidth);
     const vh = Math.max(1, innerHeight);
-    const scale = Math.min(devicePixelRatio, 1.5, 1600 / vw, 1200 / vh) * 0.35;
+    const scale =
+      Math.min(
+        devicePixelRatio,
+        mobile.matches ? 1.125 : 1.5,
+        1600 / vw,
+        1200 / vh,
+      ) * 0.35;
     const w = (canvas.width = Math.max(1, Math.ceil(vw * scale)));
     const h = (canvas.height = Math.max(1, Math.ceil(vh * scale)));
     gl!.viewport(0, 0, w, h);
@@ -256,7 +277,7 @@ function start(canvas: HTMLCanvasElement) {
       return;
     }
     frame = requestAnimationFrame(draw);
-    if (t - last < 30) return;
+    if (t - last < (mobile.matches ? 15 : 30)) return;
     last = t;
     gl!.uniform4f(stroke, x, y, dx, dy);
     dx = dy = 0;
@@ -284,21 +305,35 @@ function start(canvas: HTMLCanvasElement) {
     buffers.reverse();
   }
 
-  function move(e: PointerEvent) {
+  function move(e: PointerEvent | Touch) {
     if (disabled || document.hidden || innerWidth <= 0 || innerHeight <= 0)
       return;
     const u = Math.min(1, Math.max(0, e.clientX / innerWidth));
     const v = Math.min(1, Math.max(0, 1 - e.clientY / innerHeight));
     if (x >= 0) {
-      dx = Math.max(-0.25, Math.min(0.25, dx + ((u - x) * innerWidth) / innerHeight));
+      dx = Math.max(
+        -0.25,
+        Math.min(0.25, dx + ((u - x) * innerWidth) / innerHeight),
+      );
       dy = Math.max(-0.25, Math.min(0.25, dy + (v - y)));
     }
     x = u;
     y = v;
-    until = performance.now() + 2600;
+    until = performance.now() + (mobile.matches ? 520 : 850);
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
+  // Browsers cancel touch pointer events when native vertical panning starts.
+  function pointer(e: PointerEvent) {
+    if (e.isPrimary) move(e);
+  }
+  function touch(e: TouchEvent) {
+    if (
+      e.touches.length === 1 &&
+      !(e.target instanceof Element && e.target.closest("[data-pause-fluid]"))
+    )
+      move(e.touches[0]);
+  }
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
@@ -306,7 +341,8 @@ function start(canvas: HTMLCanvasElement) {
     y = -1;
     dx = dy = 0;
     if (!gl!.isContextLost()) {
-      clearFields();
+      if (disabled) clearScreenOnly();
+      else clearFields();
     }
   }
 
@@ -330,14 +366,16 @@ function start(canvas: HTMLCanvasElement) {
   }
 
   window.addEventListener("resize", resize);
-  window.addEventListener("pointermove", move);
+  window.addEventListener("pointermove", pointer, { passive: true });
+  window.addEventListener("touchmove", touch, { passive: true });
   document.addEventListener("visibilitychange", stop);
 
   return () => {
     themeObserver.disconnect();
     stop();
     window.removeEventListener("resize", resize);
-    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointermove", pointer);
+    window.removeEventListener("touchmove", touch);
     document.removeEventListener("visibilitychange", stop);
     cleanupResources();
     canvas.width = 1;
@@ -355,9 +393,7 @@ export function FluidCanvas({ paused = false }: { paused?: boolean }) {
       node.height = 1;
       return;
     }
-    const media = matchMedia(
-      "(pointer:fine) and (prefers-reduced-motion:no-preference)",
-    );
+    const media = matchMedia("(prefers-reduced-motion:no-preference)");
     let dispose: ReturnType<typeof start>;
     function update() {
       dispose?.();
@@ -378,4 +414,3 @@ export function FluidCanvas({ paused = false }: { paused?: boolean }) {
     />
   );
 }
-

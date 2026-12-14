@@ -298,7 +298,41 @@ figcaption {
     right: 48%;
   }
 }
-@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+@media (max-width: 1023px) {
+  .studio {
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  .studio img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+  .switch button {
+    min-height: 44px;
+  }
+  .phone {
+    transition: transform 0.58s cubic-bezier(0.2, 1.44, 0.35, 1);
+  }
+  .studio:active .phone {
+    transition: transform 0.13s ease-out;
+  }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .phone {
+    animation: lens-float 6s ease-in-out infinite;
+  }
+  @keyframes lens-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -5px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce),
+  (min-width: 1024px) and (pointer: coarse) {
   .phone {
     transform: rotateZ(5deg) rotateY(-10deg);
   }

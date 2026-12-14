@@ -405,3 +405,114 @@
     bottom: 2%;
   }
 }
+
+#how-it-works > .layer-list {
+  display: none;
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  /* Keep the long descriptions in document flow after the pinned inspector. */
+  #how-it-works > .layer-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 0 30px;
+    margin-top: 30px;
+  }
+  .peel-copy .layer-list {
+    display: none;
+  }
+  .peel-panel {
+    height: calc(100svh - 136px - env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto clamp(104px, 14svh, 132px) minmax(0, 1fr) auto;
+    gap: clamp(8px, 1.45svh, 16px);
+  }
+  .beat-copy {
+    min-height: 0;
+  }
+  .beat-copy h2 {
+    font-size: clamp(22px, 6.5vw, 36px);
+  }
+  .beat-copy p {
+    margin-top: 8px;
+    line-height: 1.42;
+    font-size: clamp(13px, 3.6vw, 16px);
+  }
+  .viewer {
+    height: auto;
+    min-height: 0;
+    border-radius: 20px;
+  }
+  .deck {
+    width: min(84cqw, 94cqh);
+    perspective: clamp(600px, 150cqw, 1150px);
+  }
+  .peel-controls {
+    gap: 8px;
+  }
+  .peel-controls > div button {
+    padding: 6px 4px;
+    min-width: 18%;
+  }
+  .peel-controls .compare {
+    justify-content: center;
+    width: min(100%, 360px);
+  }
+  .view-top,
+  .view-bottom {
+    padding: 12px 14px;
+  }
+}
+@media (max-width: 1023px) and (max-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .peel-panel .section-label,
+  .peel-panel .view-bottom {
+    display: none;
+  }
+  .peel-panel {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .beat-copy h2 {
+    font-size: 21px;
+  }
+  .beat-copy p {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .view-top {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 1023px) and (max-height: 520px) and (prefers-reduced-motion: no-preference) {
+  .peel-panel {
+    grid-template-columns: 34% 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px 14px;
+  }
+  .peel-panel .view-top {
+    display: none;
+  }
+  .beat-copy {
+    align-self: center;
+  }
+  .peel-controls {
+    flex-wrap: nowrap;
+  }
+  .peel-controls > div button {
+    font-size: 11px;
+    gap: 2px;
+    flex-direction: column;
+  }
+  .peel-controls .compare {
+    width: auto;
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 7px;
+  }
+  .output {
+    font-size: 10px;
+  }
+  .output small {
+    font-size: 8px;
+  }
+}

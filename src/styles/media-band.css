@@ -78,7 +78,7 @@
     opacity: 0.25;
   }
 }
-@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
   .deal-hint span {
     display: none;
   }
@@ -95,5 +95,15 @@
   }
   .media-field {
     height: 264px;
+  }
+}
+
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .media-field {
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  .media-field:active .media-fan {
+    opacity: 0.28;
   }
 }

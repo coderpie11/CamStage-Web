@@ -31,11 +31,10 @@ export function ImageTrail({
   const [trail, setTrail] = useState<Item[]>([]);
   const [dealt, setDealt] = useState<number | null>(null);
   const serial = useRef(0);
+  const swiped = useRef(false);
   const last = useRef({ x: 0, y: 0, t: 0 });
   useEffect(() => {
-    const media = matchMedia(
-      "(pointer:fine) and (prefers-reduced-motion:no-preference)",
-    );
+    const media = matchMedia("(prefers-reduced-motion:no-preference)");
     function clear() {
       if (!media.matches) setTrail([]);
     }
@@ -43,14 +42,26 @@ export function ImageTrail({
     return () => media.removeEventListener("change", clear);
   }, []);
   const enabled = () =>
-    matchMedia("(pointer:fine) and (prefers-reduced-motion:no-preference)")
-      .matches;
+    matchMedia("(prefers-reduced-motion:no-preference)").matches;
   return (
     <button
       type="button"
+      data-pause-fluid={onActive ? "" : undefined}
       className={className}
       aria-label={label}
       style={{ position: "relative", overflow: "hidden", isolation: "isolate" }}
+      onPointerDown={(e) => {
+        swiped.current = false;
+        if (e.pointerType === "touch" && enabled()) {
+          const r = e.currentTarget.getBoundingClientRect();
+          last.current = {
+            x: e.clientX - r.left,
+            y: e.clientY - r.top,
+            t: performance.now(),
+          };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+      }}
       onPointerEnter={() => onActive?.(true)}
       onPointerLeave={() => {
         last.current.t = 0;
@@ -58,7 +69,7 @@ export function ImageTrail({
       }}
       onPointerCancel={() => onActive?.(false)}
       onPointerMove={(e) => {
-        if (!items.length || e.pointerType !== "mouse" || !enabled()) return;
+        if (!items.length || !e.isPrimary || !enabled()) return;
         const rect = e.currentTarget.getBoundingClientRect();
         const x = e.clientX - rect.left,
           y = e.clientY - rect.top,
@@ -67,16 +78,24 @@ export function ImageTrail({
           dx = x - prev.x,
           dy = y - prev.y;
         const d = Math.hypot(dx, dy);
-        if (prev.t && d < distance) return;
+        const narrow = rect.width < 640 || e.pointerType === "touch";
+        const spacing = narrow ? Math.min(distance, 38) : distance;
+        if (prev.t && d < spacing) return;
+        if (e.pointerType === "touch") swiped.current = true;
         const angle = prev.t
           ? Math.max(-14, Math.min(14, (dx * 4) / Math.max(1, t - prev.t)))
           : 0;
         last.current = { x, y, t };
         const card = { x, y, angle, id: serial.current++ };
         setDealt(null);
-        setTrail((old) => [...old, card].slice(-Math.max(1, limit)));
+        setTrail((old) =>
+          [...old, card].slice(
+            -Math.max(1, narrow ? Math.min(6, limit) : limit),
+          ),
+        );
       }}
-      onClick={() => {
+      onClick={(e) => {
+        if (e.detail && swiped.current) return;
         if (items.length) setDealt(serial.current++ % items.length);
       }}
       onKeyDown={(e) => {

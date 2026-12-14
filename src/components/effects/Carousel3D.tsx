@@ -105,8 +105,12 @@ export function Carousel3D({
           if (!origin || origin.id !== e.pointerId) return;
           const dx = e.clientX - origin.x;
           if (Math.abs(dx) > 6) dragged.current = true;
-          if (dragged.current)
-            setTravel(Math.max(-120, Math.min(120, dx * 0.6)));
+          if (dragged.current) {
+            const width = e.currentTarget.clientWidth;
+            const limit =
+              width < 920 ? width * (width < 576 ? 0.085 : 0.05) : 120;
+            setTravel(Math.max(-limit, Math.min(limit, dx * 0.6)));
+          }
         }}
         onPointerUp={(e) => {
           const origin = start.current;
@@ -114,7 +118,8 @@ export function Carousel3D({
           const dx = e.clientX - origin.x;
           const speed =
             Math.abs(dx) / Math.max(1, performance.now() - origin.time);
-          if (Math.abs(dx) > 42 || (speed > 0.36 && Math.abs(dx) > 14)) {
+          const threshold = e.currentTarget.clientWidth < 580 ? 28 : 42;
+          if (Math.abs(dx) > threshold || (speed > 0.36 && Math.abs(dx) > 14)) {
             dragged.current = true;
             step(dx < 0 ? 1 : -1);
           }
@@ -136,6 +141,7 @@ export function Carousel3D({
             <button
               key={i}
               className={styles.card}
+              data-rank={rank}
               aria-label={
                 active && onInspect ? "Inspect " + title : "Show " + title
               }
@@ -144,6 +150,7 @@ export function Carousel3D({
               tabIndex={active ? 0 : -1}
               style={
                 {
+                  "--side": Math.sign(delta),
                   "--x":
                     (rank === 0
                       ? 0
