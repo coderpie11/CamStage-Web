@@ -1,0 +1,173 @@
+.story,
+.workflow {
+  padding: clamp(44px, 6vw, 90px) 1% 0;
+  margin-top: clamp(86px, 10vw, 156px);
+  border-top: 1px solid var(--divider);
+}
+.story blockquote {
+  max-width: 23em;
+  font-size: clamp(34px, 4.45vw, 68px);
+  margin: 34px 0 clamp(40px, 5vw, 70px);
+}
+.story blockquote span {
+  color: var(--body);
+  font-weight: 480;
+}
+.story-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 9%;
+  align-items: start;
+}
+.prose {
+  font-size: clamp(16px, 1.18vw, 18px);
+}
+.story p {
+  margin-bottom: 1.15em;
+  line-height: 1.72;
+}
+.story a {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+.story a:hover {
+  color: var(--accent);
+}
+.story address {
+  font-style: normal;
+  font-weight: 620;
+  margin-top: 32px;
+}
+.story address a {
+  font: 500 14px var(--mono);
+  margin-left: 8px;
+  color: var(--body);
+}
+.story table {
+  width: 100%;
+  color: var(--body);
+  font-size: 14px;
+}
+.story th {
+  text-align: left;
+  font-weight: 450;
+}
+.story thead th {
+  font-weight: 650;
+  color: var(--ink);
+  padding-bottom: 16px;
+}
+.story thead th:not(:first-child) {
+  text-align: center;
+  width: 26%;
+}
+.story tbody tr {
+  border-top: 1px solid var(--divider);
+}
+.story tbody tr:nth-child(5) {
+  border-color: var(--line);
+}
+.story tbody th {
+  padding: 12px 0;
+}
+.story td svg {
+  margin: auto;
+  width: 17px;
+  height: 17px;
+  color: var(--ink);
+}
+.story td .lucide-minus {
+  color: var(--muted);
+  width: 13px;
+}
+.workflow h2 {
+  margin: 26px 0 54px;
+  font-size: clamp(36px, 4vw, 60px);
+}
+.workflow h2 span,
+.workflow-row:hover strong,
+.workflow-row[aria-expanded="true"] strong {
+  color: var(--accent);
+}
+.workflow-row {
+  display: grid;
+  grid-template-columns: 8% 30% 48% auto;
+  align-items: center;
+  border-top: 1px solid var(--divider);
+  width: 100%;
+  text-align: left;
+  padding: 38px 0;
+  min-height: 150px;
+}
+.workflow-row > span:first-child {
+  color: var(--muted);
+}
+.workflow-row strong {
+  font: 650 clamp(27px, 2.65vw, 42px) var(--display);
+  letter-spacing: -0.045em;
+  transition: color 0.25s;
+}
+.workflow-row svg {
+  justify-self: end;
+}
+.capture {
+  background: var(--timer);
+  border: 1px solid #595f6b;
+  border-radius: 16px;
+  padding: 7px;
+  box-shadow: 0 14px 32px #0004;
+  color: #e8eaef;
+  width: min(220px, calc(39svh - 28px), 70vw);
+}
+.capture img {
+  width: 100%;
+  height: auto;
+}
+.capture figcaption {
+  margin: 8px auto 2px;
+  font: 450 11px/1.5 var(--mono);
+  text-align: center;
+  width: auto;
+}
+@media (max-width: 900px) {
+  .story-grid {
+    grid-template-columns: 100%;
+    gap: 48px;
+  }
+  .workflow-row {
+    grid-template-columns: 12% 1fr 10%;
+    row-gap: 12px;
+    padding: 24px 0;
+  }
+  .workflow-row > span:nth-child(3) {
+    grid-column: 2/4;
+    grid-row: 2;
+    font-size: 15px;
+  }
+  .workflow-row svg {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .workflow h2 {
+    margin-bottom: 36px;
+  }
+}
+@media (max-width: 540px) {
+  .story table {
+    font-size: 12px;
+  }
+  .story thead th {
+    font-size: 11px;
+  }
+  .story thead th:not(:first-child) {
+    padding-inline: 5px;
+  }
+  .story address a {
+    display: block;
+    margin: 8px 0;
+  }
+  .workflow-row {
+    grid-template-columns: 16% 1fr 10%;
+  }
+}

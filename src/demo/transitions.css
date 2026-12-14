@@ -1,0 +1,151 @@
+.slide-motion,
+.slide-motion > div,
+.slide-motion svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.slide-motion {
+  overflow: hidden;
+  --dx: 100%;
+  --angle: 65deg;
+}
+.slide-motion[dir="rtl"] {
+  --dx: -100%;
+  --angle: -65deg;
+}
+.slide-motion > div {
+  animation-duration: 250ms;
+  animation-timing-function: cubic-bezier(0.22, 0.64, 0.35, 1);
+  animation-fill-mode: both;
+}
+.fx-1 .incoming {
+  animation-name: punch;
+}
+.fx-2 .incoming {
+  animation-name: whip;
+}
+.fx-2 .outgoing {
+  animation-name: whipAway;
+}
+.fx-3 .incoming {
+  animation-name: pushCard;
+}
+.fx-4 .incoming {
+  animation-name: iris;
+}
+.fx-5 .incoming {
+  animation-name: dissolve;
+}
+.fx-6 .incoming {
+  animation-name: glide;
+}
+.fx-6 .outgoing {
+  animation-name: drift;
+}
+.fx-7 .incoming {
+  animation-name: dropIn;
+}
+.fx-7 .outgoing {
+  animation-name: recede;
+}
+.fx-8 .incoming {
+  animation-name: cubeIn;
+}
+.fx-8 .outgoing {
+  animation-name: cubeOut;
+}
+.fx-9 .incoming {
+  clip-path: inset(0 50% 0 0);
+  animation-name: leftHalf;
+}
+.fx-9 .curtain {
+  clip-path: inset(0 0 0 49.9%);
+  animation-name: rightHalf;
+}
+@keyframes punch {
+  from {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+@keyframes whip {
+  from {
+    transform: translateX(var(--dx));
+    filter: blur(12px);
+  }
+}
+@keyframes whipAway {
+  to {
+    transform: translateX(calc(-1 * var(--dx)));
+    filter: blur(12px);
+  }
+}
+@keyframes pushCard {
+  from {
+    transform: perspective(800px) translateX(var(--dx))
+      rotateY(calc(var(--angle) * -0.6)) scale(0.68);
+  }
+}
+@keyframes iris {
+  from {
+    clip-path: circle(0%);
+  }
+  to {
+    clip-path: circle(75%);
+  }
+}
+@keyframes dissolve {
+  from {
+    opacity: 0;
+    filter: blur(16px);
+    transform: scale(0.94);
+  }
+}
+@keyframes glide {
+  from {
+    transform: translateX(var(--dx));
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(calc(var(--dx) * -0.24));
+  }
+}
+@keyframes dropIn {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes recede {
+  to {
+    transform: scale(0.65);
+    opacity: 0.35;
+  }
+}
+@keyframes cubeIn {
+  from {
+    transform: perspective(750px) translateX(var(--dx)) rotateY(var(--angle));
+  }
+}
+@keyframes cubeOut {
+  to {
+    transform: perspective(750px) translateX(calc(-1 * var(--dx)))
+      rotateY(calc(-1 * var(--angle)));
+  }
+}
+@keyframes leftHalf {
+  from {
+    transform: translateX(-50%);
+  }
+}
+@keyframes rightHalf {
+  from {
+    transform: translateX(50%);
+  }
+}
+
+.fx-0 > div {
+  animation-duration: 0ms;
+}
